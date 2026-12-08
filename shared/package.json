@@ -1,0 +1,5 @@
+{
+  "name": "event-platform-shared",
+  "private": true,
+  "type": "module"
+}
