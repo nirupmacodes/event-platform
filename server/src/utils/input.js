@@ -15,7 +15,9 @@ export const text = (value, max = 200) =>
 
 // Only http(s) links, which blocks javascript: URLs
 export function safeLink(value) {
-  const url = text(value, 500);
+  let url = text(value, 500);
+  // "example.com" has no scheme, so assume https
+  if (url && !/^[a-z][a-z0-9+.-]*:/i.test(url)) url = `https://${url}`;
   return /^https?:\/\//i.test(url) ? url : '';
 }
 
