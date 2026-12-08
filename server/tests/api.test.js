@@ -2,11 +2,15 @@
 // Uses its own database, which is deleted afterwards.
 
 import assert from 'node:assert/strict';
+import { rm } from 'node:fs/promises';
+import path from 'node:path';
 import { after, before, test } from 'node:test';
 import mongoose from 'mongoose';
 
 process.env.NODE_ENV = 'test';
 process.env.SMTP_HOST = '';
+process.env.CLOUDINARY_URL = ''; // keep test uploads on disk
+const { config } = await import('../src/config.js');
 const { app } = await import('../src/app.js');
 const { Registration } = await import('../src/models/Registration.js');
 
@@ -156,4 +160,23 @@ test('CSV export neutralises spreadsheet formulas', async () => {
 
   const csv = await call('GET', `/events/${event._id}/registrations.csv`, { cookie });
   assert.match(csv.body, /"'=HYPERLINK\(""http:\/\/x""\)"/);
+});
+
+test('uploads accept real images only, and only when logged in', async () => {
+  const cookie = await signUp('uploads');
+  const upload = (bytes, headers) => {
+    const form = new FormData();
+    form.append('image', new Blob([bytes], { type: 'image/png' }), 'photo.png');
+    return fetch(`${base}/uploads`, { method: 'POST', body: form, headers });
+  };
+  const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+
+  assert.equal((await upload(png)).status, 401);
+  // Claims to be a PNG, but is not
+  assert.equal((await upload('<script>alert(1)</script>', { Cookie: cookie })).status, 400);
+
+  const accepted = await upload(png, { Cookie: cookie });
+  assert.equal(accepted.status, 201);
+  const { url } = await accepted.json();
+  await rm(path.join(config.uploadDir, path.basename(url)));
 });
