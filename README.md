@@ -3,6 +3,11 @@
 Organizations sign up, create events, design a public landing page and registration
 form without code, collect free registrations, and manage participants from a dashboard.
 
+**Live site:** https://event-platform-xs5p.onrender.com
+(demo event: https://event-platform-xs5p.onrender.com/event/techfest-2027).
+It runs on a free plan, so the first visit after a quiet period can take about a minute.
+Confirmation emails go to a Mailtrap sandbox, not to real inboxes.
+
 ## Tech stack and why
 
 | Part | Choice | Reason |
@@ -190,6 +195,7 @@ Routes marked (auth) need a logged-in organization and only ever return its own 
 
 **Known issues**
 
+- The live site has no Cloudinary account configured, so uploaded images are lost when it restarts.
 - Images that are replaced or removed stay in storage.
 - A failed confirmation email is logged and not retried.
 - There is no password reset or email verification.
